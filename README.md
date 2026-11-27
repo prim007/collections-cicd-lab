@@ -1,6 +1,6 @@
 # Collections CI/CD lab (FastAPI + Windows EC2 + PostgreSQL/RDS)
 
-This starter repository is a small learning project for demonstrating the interview scenario:
+This starter repository is a small learning project for demonstrating AWS System questions:
 
 **GitHub -> CodePipeline -> CodeBuild (test/package) -> S3 artifact -> CodeDeploy -> Windows EC2**
 
@@ -179,6 +179,4 @@ To avoid ongoing charges:
 6. Delete unused EBS volumes, Elastic IP addresses, NAT gateways, load balancers, S3 buckets/artifacts, and Parameter Store values.
 7. Check Billing / Cost Explorer after cleanup.
 
-## Interview explanation
 
-"I connected GitHub to CodePipeline. CodeBuild runs the tests and packages one version of the FastAPI application. The package is kept as an artifact in S3. CodeDeploy uses its agent on the Windows EC2 instance and the appspec.yml lifecycle scripts to install and start that version. The pipeline then promotes the same artifact through UAT, Staging and Production, with testing and approvals between stages. PostgreSQL changes are versioned with Alembic and applied as a controlled one-time migration to each environment's own private RDS database. I keep credentials outside the repository, use IAM roles, and clean up or right-size non-production resources to manage cost."
