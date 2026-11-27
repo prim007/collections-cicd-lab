@@ -1,0 +1,20 @@
+version: 0.0
+os: windows
+files:
+  - source: /
+    destination: C:\CollectionsApi
+hooks:
+  ApplicationStop:
+    - location: scripts/stop.ps1
+      timeout: 60
+  AfterInstall:
+    - location: scripts/install.ps1
+      timeout: 900
+    - location: scripts/migrate.ps1
+      timeout: 300
+  ApplicationStart:
+    - location: scripts/start.ps1
+      timeout: 60
+  ValidateService:
+    - location: scripts/validate.ps1
+      timeout: 120
