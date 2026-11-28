@@ -48,9 +48,7 @@ $Principal = New-ScheduledTaskPrincipal `
 $Settings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit ([TimeSpan]::Zero) `
     -MultipleInstances IgnoreNew `
-    -StartWhenAvailable `
-    -DisallowStartIfOnBatteries:$false `
-    -StopIfGoingOnBatteries:$false
+    -StartWhenAvailable
 
 Register-ScheduledTask `
     -TaskName $TaskName `
