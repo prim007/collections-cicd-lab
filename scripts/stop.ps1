@@ -1,23 +1,27 @@
 $ErrorActionPreference = 'Continue'
 
 $InstallDir = 'C:\CollectionsApi'
-$PidFile = Join-Path $InstallDir 'app.pid'
+$VenvPython = Join-Path $InstallDir 'venv\Scripts\python.exe'
 $TaskName = 'CollectionsApi-RunApi'
-$TaskKill = Join-Path $env:SystemRoot 'System32\taskkill.exe'
+$PidFile = Join-Path $InstallDir 'app.pid'
 
-# Stop the scheduled task first, if it is registered and running.
+# Stop the scheduled task if it exists.
 $Task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 if ($Task) {
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
 }
 
-# Also terminate the task's PowerShell process tree to ensure Uvicorn is stopped.
-if (Test-Path $PidFile) {
-    $RunnerPid = Get-Content $PidFile -ErrorAction SilentlyContinue
-    if ($RunnerPid -match '^\d+$') {
-        & $TaskKill /PID ([int]$RunnerPid) /T /F 2>$null | Out-Null
-    }
-    Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+# Stop only the Collections API Python process, not other Python applications.
+$ApiProcesses = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+    $_.Name -ieq 'python.exe' -and
+    $_.ExecutablePath -ieq $VenvPython -and
+    $_.CommandLine -match 'uvicorn\s+app\.main:app'
+}
+foreach ($ApiProcess in $ApiProcesses) {
+    Stop-Process -Id $ApiProcess.ProcessId -Force -ErrorAction SilentlyContinue
 }
 
-Write-Output 'Previous Collections API scheduled task stopped, if one was running.'
+Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+Write-Output 'Previous Collections API task and process stopped, if present.'
