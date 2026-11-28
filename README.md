@@ -3,6 +3,7 @@
 This starter repository is a small learning project for demonstrating AWS System questions:
 
 **GitHub -> CodePipeline -> CodeBuild (test/package) -> S3 artifact -> CodeDeploy -> Windows EC2**
+**Also the pipeline might vary depending on what level of access one might have depending on the service they might be using GitHub -> CodePipeline -> CodeBuild (test/package) -> S3 artifact -> CodeDeploy -> Windows EC2**
 
 It is intentionally a one-server lab. It includes an optional Alembic migration that adds a `payment_status` column to a PostgreSQL `sponsor_payments` table.
 
